@@ -1,7 +1,7 @@
 @(
 jobsByGroup: scala.collection.mutable.Buffer[(String, scala.collection.immutable.List[org.quartz.JobKey])],
 currentJob: Option[org.quartz.JobDetail],
-scripts: List[String] = List[String]("js/groupSearch.js")
+scripts: List[String] = List[String]()
 )(
 detailsContent: Html
 )(
@@ -12,16 +12,16 @@ request: play.api.mvc.Request[AnyContent]
 @import com.lucidchart.piezo.admin.views
 @import java.net.URLEncoder
 
-@com.lucidchart.piezo.admin.views.html.main("Piezo Jobs", scripts) {
+@com.lucidchart.piezo.admin.views.html.main("Piezo Jobs", "js/groupSearch.js" :: scripts) {
 <div class="row">
-    <div class="col-md-3" data-group-search>
+    <div id="group-search-root" class="col-md-3">
         <h3>Job groups</h3>
         <div class="group-search mb-2">
-            <label class="visually-hidden" for="job-search">Search job groups and names</label>
-            <input id="job-search" class="form-control group-search-input" type="search" placeholder="Search jobs"
-                autocomplete="off" aria-controls="jobs-accordion">
+            <label class="visually-hidden" for="group-search-input">Search job groups and names</label>
+            <input id="group-search-input" class="form-control" type="search" placeholder="Search jobs"
+                autocomplete="off" aria-controls="group-search-list">
         </div>
-        <div class="accordion jobs-list group-search-list" id="jobs-accordion">
+        <div class="accordion jobs-list group-search-list" id="group-search-list">
             @jobsByGroup.map { jobGroup =>
             @defining(jobGroup._1.replaceAll("\\W+", "_")) { collapseId =>
             @defining(!currentJob.isEmpty && jobGroup._1 == currentJob.get.getKey().getGroup()) { isOpen =>
@@ -31,7 +31,7 @@ request: play.api.mvc.Request[AnyContent]
                         @jobGroup._1
                     </button>
                 </h5>
-                <div id="collapse@collapseId" class="accordion-collapse collapse @if(isOpen){show}" data-bs-parent="#jobs-accordion">
+                <div id="collapse@collapseId" class="accordion-collapse collapse @if(isOpen){show}" data-bs-parent="#group-search-list">
                     <div class="accordion-body">
                         <div class="list-group">
                         @jobGroup._2.map { jobKey =>
@@ -53,7 +53,7 @@ request: play.api.mvc.Request[AnyContent]
             }
             }
         </div>
-        <p class="text-muted group-search-empty" role="status" aria-live="polite" hidden>No matching jobs</p>
+        <p id="group-search-empty" class="text-muted group-search-empty" role="status" aria-live="polite" hidden>No matching jobs</p>
     </div>
     <div class="col-md-9">
       <a class="piezo-button float-end" href="@piezoRoutes.Jobs.getNewJobForm()" data-bs-toggle="tooltip" title="Add job">@Icon.plus</a>
