@@ -66,7 +66,7 @@ class PiezoAdminComponents(context: Context)
        */
       override protected def onNotFound(request: RequestHeader, message: String): Future[Result] = {
         logger.error("Request handler not found for URL: " + request.uri)
-        Future.successful(NotFound(com.lucidchart.piezo.admin.views.html.errors.notfound(None)(request)))
+        Future.successful(NotFound(com.lucidchart.piezo.admin.views.html.errors.notfound(None)(using request)))
       }
 
       override def onServerError(request: RequestHeader, exception: Throwable): Future[Result] = {
@@ -76,7 +76,7 @@ class PiezoAdminComponents(context: Context)
         } else {
           Future.successful(
             InternalServerError(
-              com.lucidchart.piezo.admin.views.html.errors.error(Option(exception.getMessage))(request),
+              com.lucidchart.piezo.admin.views.html.errors.error(Option(exception.getMessage))(using request),
             ),
           )
         }

@@ -2,7 +2,7 @@ import play.api.libs.json.Json
 
 inThisBuild(
   Seq(
-    scalaVersion := "3.3.4",
+    scalaVersion := "3.10.1",
     developers ++= List(
       Developer("lucidsoftware", "Lucid Software, Inc.", "", url("https://lucid.co/")),
     ),

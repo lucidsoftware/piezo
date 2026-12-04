@@ -17,13 +17,13 @@ class JobHistoryCleanup extends Job {
     deleteJobHistories(getConnection, minStart)
   }
 
-  private[this] def deleteTriggerHistories(getConnection: () => Connection, minStart: Instant): Unit = {
+  private def deleteTriggerHistories(getConnection: () => Connection, minStart: Instant): Unit = {
     logger.info("Deleting triggers older than " + minStart)
     val numDeleted = new TriggerHistoryModel(getConnection).deleteTriggers(minStart)
     logger.info("Deleted " + numDeleted + " trigger histories")
   }
 
-  private[this] def deleteJobHistories(getConnection: () => Connection, minStart: Instant): Unit = {
+  private def deleteJobHistories(getConnection: () => Connection, minStart: Instant): Unit = {
     logger.info("Deleting jobs older than " + minStart)
     val numDeleted = new JobHistoryModel(getConnection).deleteJobs(minStart)
     logger.info("Deleted " + numDeleted + " job histories")

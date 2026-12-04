@@ -16,6 +16,6 @@ class RequestStatCollector(ec: ExecutionContext) extends EssentialFilter with Lo
     val start = System.currentTimeMillis
     next(request).map { value =>
       recordStats(request, start)(value)
-    }(ec)
+    }(using ec)
   }
 }

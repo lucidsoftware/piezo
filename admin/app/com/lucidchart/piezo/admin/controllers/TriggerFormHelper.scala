@@ -162,7 +162,7 @@ class TriggerFormHelper(scheduler: Scheduler, monitoringTeams: MonitoringTeams) 
       ),
       "job-data-map" -> jobDataMap,
       "triggerMonitoringPriority" -> nonEmptyText(),
-      "triggerMaxErrorTime" -> of(MaxSecondsBetweenSuccessesFormatter).verifying(Constraints.min(0)),
+      "triggerMaxErrorTime" -> of(using MaxSecondsBetweenSuccessesFormatter).verifying(Constraints.min(0)),
       "triggerMonitoringTeam" -> optional(text()),
     )(triggerFormApply)(triggerFormUnapply)
       .verifying(

@@ -44,7 +44,7 @@ class DummyClassGenerator {
     classpath
   }
 
-  def generate(name: String, source: String): Option[Class[_]] = {
+  def generate(name: String, source: String): Option[Class[?]] = {
     try {
       Some(urlClassLoader.loadClass(name))
     } catch {

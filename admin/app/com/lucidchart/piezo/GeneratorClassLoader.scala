@@ -15,7 +15,7 @@ class DummyJob extends Job {
 class GeneratorClassLoader extends ClassLoader(classOf[GeneratorClassLoader].getClassLoader) with ClassLoadHelper {
   val logger: Logger = LoggerFactory.getLogger(this.getClass)
 
-  private[this] def generate(name: String) = {
+  private def generate(name: String) = {
     val classWriter = new ClassWriter(ClassWriter.COMPUTE_MAXS)
     classWriter.visit(
       Opcodes.V1_8,
@@ -51,7 +51,7 @@ class GeneratorClassLoader extends ClassLoader(classOf[GeneratorClassLoader].get
 
   def initialize() = ()
 
-  override def loadClass(name: String): Class[_] = try {
+  override def loadClass(name: String): Class[?] = try {
     super.loadClass(name)
   } catch {
     case _: ClassNotFoundException =>
