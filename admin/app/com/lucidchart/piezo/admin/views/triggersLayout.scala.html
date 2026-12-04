@@ -11,29 +11,34 @@ request: play.api.mvc.Request[AnyContent]
 @import com.lucidchart.piezo.admin.controllers.{routes=>piezoRoutes}
 @import com.lucidchart.piezo.admin.views
 
-@com.lucidchart.piezo.admin.views.html.main("Piezo Triggers", scripts) {
+@com.lucidchart.piezo.admin.views.html.main("Piezo Triggers", "js/groupSearch.js" :: scripts) {
 <div class="row">
-    <div class="col-md-3">
+    <div id="group-search-root" class="col-md-3">
         <h3>Trigger groups</h3>
-        <div class="accordion jobs-list" id="accordion">
+        <div class="group-search mb-2">
+            <label class="visually-hidden" for="group-search-input">Search trigger groups and names</label>
+            <input id="group-search-input" class="form-control" type="search" placeholder="Search triggers"
+                autocomplete="off" aria-controls="group-search-list">
+        </div>
+        <div class="accordion jobs-list group-search-list" id="group-search-list">
             @triggersByGroup.map { triggerGroup =>
             @defining(triggerGroup._1.replaceAll("\\W+", "_")) { collapseId =>
             @defining(!currentTrigger.isEmpty && triggerGroup._1 == currentTrigger.get.getKey().getGroup()) { isOpen =>
             <div class="accordion-item">
                 <h5 class="accordion-header">
-                    <button class="accordion-button @if(!isOpen){collapsed}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@collapseId" aria-expanded="@isOpen" aria-controls="collapse@collapseId">
+                    <button class="accordion-button group-search-group-name @if(!isOpen){collapsed}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@collapseId" aria-expanded="@isOpen" aria-controls="collapse@collapseId">
                         @triggerGroup._1
                     </button>
                 </h5>
-                <div id="collapse@collapseId" class="accordion-collapse collapse @if(isOpen){show}" data-bs-parent="#accordion">
+                <div id="collapse@collapseId" class="accordion-collapse collapse @if(isOpen){show}" data-bs-parent="#group-search-list">
                     <div class="accordion-body">
                         <div class="list-group">
                             @triggerGroup._2.map { triggerKey =>
                             <a href="@piezoRoutes.Triggers.getTrigger(triggerKey.getGroup(), triggerKey.getName())"
                             @if(!currentTrigger.isEmpty && triggerGroup._1 == currentTrigger.get.getKey.getGroup() && triggerKey.getName() == currentTrigger.get.getKey.getName()) {
-                            class="list-group-item active"
+                            class="list-group-item group-search-item active"
                             } else {
-                            class="list-group-item"
+                            class="list-group-item group-search-item"
                             }
                             data-bs-toggle="tooltip" data-bs-placement="auto right" title="@triggerKey.getName()">
                             @triggerKey.getName()
@@ -47,6 +52,7 @@ request: play.api.mvc.Request[AnyContent]
             }
             }
         </div>
+        <p id="group-search-empty" class="text-muted group-search-empty" role="status" aria-live="polite" hidden>No matching triggers</p>
     </div>
     <div class="col-md-9">
         <a class="piezo-button float-end" href="@piezoRoutes.Triggers.getNewTriggerForm("cron")" data-bs-toggle="tooltip" title="Add trigger">@Icon.plus</a>
