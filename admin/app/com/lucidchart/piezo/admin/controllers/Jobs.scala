@@ -1,19 +1,18 @@
 package com.lucidchart.piezo.admin.controllers
 
-import com.lucidchart.piezo.admin.utils.JobUtils
+import com.lucidchart.piezo.admin.models.{ModelComponents, MonitoringTeams}
 import com.lucidchart.piezo.admin.utils.JobDetailHelper.*
-import com.lucidchart.piezo.admin.models.ModelComponents
+import com.lucidchart.piezo.admin.utils.JobUtils
 import com.lucidchart.piezo.admin.views.*
 import org.quartz.*
 import org.quartz.impl.matchers.GroupMatcher
 import play.api.*
 import play.api.libs.json.*
 import play.api.mvc.*
-import scala.jdk.CollectionConverters.*
 import scala.collection.mutable
-import scala.Some
 import scala.io.Source
-import com.lucidchart.piezo.admin.models.MonitoringTeams
+import scala.jdk.CollectionConverters.*
+import scala.Some
 
 trait ImportResult {
   val jobKey: Option[JobKey]
@@ -100,7 +99,7 @@ class Jobs(
           Some(jobHistories),
           untriggeredJobs,
           scheduler.getMetaData,
-        )(request),
+        )(using request),
     )
   }
 
@@ -111,7 +110,7 @@ class Jobs(
 
       request.accepts(HTML)
       val errorMsg = Some("Job " + group + " " + name + " not found")
-      NotFound(jobView(getJobsByGroup(), None, None, None, errorMsg)(request))
+      NotFound(jobView(getJobsByGroup(), None, None, None, errorMsg)(using request))
     } else {
       try {
         val jobDetail: Option[JobDetail] =
@@ -148,7 +147,7 @@ class Jobs(
             None,
             pausableTriggers,
             resumableTriggers,
-          )(
+          )(using
             request,
           ),
         )
@@ -159,7 +158,7 @@ class Jobs(
               .getLocalizedMessage()
           logger.error(errorMsg, e)
           InternalServerError(
-            jobView(getJobsByGroup(), None, None, None, Some(errorMsg))(
+            jobView(getJobsByGroup(), None, None, None, Some(errorMsg))(using
               request,
             ),
           )
@@ -172,11 +171,11 @@ class Jobs(
     val jobKey = new JobKey(name, group)
     if (!scheduler.checkExists(jobKey)) {
       val errorMsg = Some("Job %s $s not found".format(group, name))
-      NotFound(jobView(mutable.Buffer(), None, None, None, errorMsg)(request))
+      NotFound(jobView(mutable.Buffer(), None, None, None, errorMsg)(using request))
     } else {
       try {
         scheduler.deleteJob(jobKey)
-        Ok(jobView(getJobsByGroup(), None, None, None)(request))
+        Ok(jobView(getJobsByGroup(), None, None, None)(using request))
       } catch {
         case e: Exception => {
           val errorMsg = "Exception caught deleting job %s %s. -- %s".format(
@@ -186,7 +185,7 @@ class Jobs(
           )
           logger.error(errorMsg, e)
           InternalServerError(
-            jobView(mutable.Buffer(), None, None, None, Some(errorMsg))(
+            jobView(mutable.Buffer(), None, None, None, Some(errorMsg))(using
               request,
             ),
           )
@@ -202,7 +201,7 @@ class Jobs(
         val jobDetail = scheduler.getJobDetail(jobKey)
         val triggers = scheduler.getTriggersOfJob(jobKey).asScala.toList
         Ok(
-          Json.toJson(Seq(jobDetail))(
+          Json.toJson(Seq(jobDetail))(using
             jobDetailSeqWrites(triggers, triggerMonitoringModel),
           ),
         )
@@ -223,7 +222,7 @@ class Jobs(
               scheduler.getJobKeys(GroupMatcher.jobGroupEquals(group)).asScala
             jobKeys.map { jk =>
               val triggers = scheduler.getTriggersOfJob(jk).asScala.toList
-              Json.toJson(scheduler.getJobDetail(jk))(
+              Json.toJson(scheduler.getJobDetail(jk))(using
                 jobDetailWrites(triggers, triggerMonitoringModel),
               )
             }
@@ -259,7 +258,7 @@ class Jobs(
                 submitNewMessage,
                 formNewAction,
                 false,
-              )(request, implicitly),
+              )(using request, summon),
           )
       }
 
@@ -282,7 +281,7 @@ class Jobs(
               submitNewMessage,
               formNewAction,
               false,
-            )(request, implicitly),
+            )(using request, summon),
         )
       else
         Ok(
@@ -292,13 +291,13 @@ class Jobs(
             submitEditMessage,
             formEditAction(group, name),
             true,
-          )(request, implicitly),
+          )(using request, summon),
         )
     } else {
       val errorMsg = Some("Job %s %s not found".format(group, name))
       NotFound(
         com.lucidchart.piezo.admin.views.html
-          .trigger(mutable.Buffer(), None, None, errorMsg)(request),
+          .trigger(mutable.Buffer(), None, None, errorMsg)(using request),
       )
     }
   }
@@ -478,7 +477,7 @@ class Jobs(
                   formNewAction,
                   false,
                   errorMessage = Some("Please provide unique group-name pair"),
-                )(request, implicitly),
+                )(using request, summon),
               )
           }
         },

@@ -76,5 +76,5 @@ object TriggerHelper {
   }
 
   def writesTriggerSeq(monitoringModel: TriggerMonitoringModel): Writes[Seq[Trigger]] =
-    Writes.seq(writesTrigger(monitoringModel))
+    Writes.seq(using writesTrigger(monitoringModel))
 }

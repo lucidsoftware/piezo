@@ -24,7 +24,7 @@ object JobDetailHelper extends JobDataHelper {
       "durable" -> jobDetail.isDurable,
       "requests-recovery" -> jobDetail.requestsRecovery,
       "job-data-map" -> Json.toJson(jobDataToMap(jobDataMap, jobKey.getName, jobKey.getGroup)),
-      "triggers" -> Json.toJson(triggers)(TriggerHelper.writesTriggerSeq(triggerMonitoringModel)),
+      "triggers" -> Json.toJson(triggers)(using TriggerHelper.writesTriggerSeq(triggerMonitoringModel)),
     )
   }
 
@@ -32,5 +32,5 @@ object JobDetailHelper extends JobDataHelper {
     triggers: Seq[Trigger],
     triggerMonitoringModel: TriggerMonitoringModel,
   ): Writes[Seq[JobDetail]] =
-    Writes.seq(jobDetailWrites(triggers, triggerMonitoringModel))
+    Writes.seq(using jobDetailWrites(triggers, triggerMonitoringModel))
 }

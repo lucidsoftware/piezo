@@ -33,7 +33,7 @@ class Triggers(
     val time2 = trigger2.getFireTimeAfter(d)
     if (time2 == null) true
     else if (time1 == null) false
-    else if (time1 != time2) time1 before time2
+    else if (time1 != time2) time1.before(time2)
     else trigger1.getPriority > trigger2.getPriority
   }
 
@@ -52,7 +52,7 @@ class Triggers(
         None,
         allTriggers,
         scheduler.getMetaData,
-      )(request),
+      )(using request),
     )
   }
 
@@ -61,7 +61,7 @@ class Triggers(
     val triggerExists = scheduler.checkExists(triggerKey)
     if (!triggerExists) {
       val errorMsg = Some("Trigger " + group + " " + name + " not found")
-      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(request))
+      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(using request))
     } else {
       try {
         val triggerDetail = scheduler.getTrigger(triggerKey)
@@ -105,7 +105,7 @@ class Triggers(
             triggerMaxErrorTime,
             triggerMonitoringTeam,
             triggerState = Some(scheduler.getTriggerState(triggerKey)),
-          )(request),
+          )(using request),
         )
       } catch {
         case e: Exception => {
@@ -117,19 +117,19 @@ class Triggers(
               None,
               None,
               Some(errorMsg),
-            )(request),
+            )(using request),
           )
         }
       }
     }
   }
 
-  def deleteTrigger(group: String, name: String): Action[AnyContent] = Action { implicit request =>
+  def deleteTrigger(group: String, name: String): Action[AnyContent] = Action { request =>
     val triggerKey = new TriggerKey(name, group)
     val triggerExists = scheduler.checkExists(triggerKey)
     if (!triggerExists) {
       val errorMsg = Some("Trigger " + group + " " + name + " not found")
-      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(request))
+      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(using request))
     } else {
       try {
         scheduler.unscheduleJob(triggerKey)
@@ -139,7 +139,7 @@ class Triggers(
             TriggerHelper.getTriggersByGroup(scheduler),
             None,
             None,
-          )(request),
+          )(using request),
         )
       } catch {
         case e: Exception => {
@@ -151,7 +151,7 @@ class Triggers(
               None,
               None,
               Some(errorMsg),
-            )(request),
+            )(using request),
           )
         }
       }
@@ -199,7 +199,7 @@ class Triggers(
     val triggerExists = scheduler.checkExists(triggerKey)
     if (!triggerExists) {
       val errorMsg = Some("Trigger " + group + " " + name + " not found")
-      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(request))
+      NotFound(com.lucidchart.piezo.admin.views.html.trigger(mutable.Buffer(), None, None, errorMsg)(using request))
     } else {
       val triggerDetail: Trigger = scheduler.getTrigger(triggerKey)
       val (triggerMonitoringPriority, triggerMaxErrorTime, triggerMonitoringTeam) = Try {
@@ -382,13 +382,13 @@ class Triggers(
     }
   }
 
-  def patchTrigger(group: String, name: String): Action[AnyContent] = Action { implicit request =>
+  def patchTrigger(group: String, name: String): Action[AnyContent] = Action { request =>
     val triggerKey = new TriggerKey(name, group)
     val triggerExists = scheduler.checkExists(triggerKey)
     if (!triggerExists) {
       NotFound(
         com.lucidchart.piezo.admin.views.html
-          .trigger(mutable.Buffer(), None, None, errorMessage = Some(s"Trigger $group:$name not found"))(request),
+          .trigger(mutable.Buffer(), None, None, errorMessage = Some(s"Trigger $group:$name not found"))(using request),
       )
     } else {
       request.body.asJson
